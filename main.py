@@ -36,6 +36,12 @@ def validate(entry: str) -> None:
         raise ValueError("entry must be a single line")
     if entry.count(".") != 1 or not entry.endswith("."):
         raise ValueError("entry must be one sentence ending in a period")
+    if any(mark in entry for mark in "!?;:"):
+        raise ValueError("entry must carry no second clause punctuation")
+    if "  " in entry or entry != entry.strip():
+        raise ValueError("entry spacing must be clean for natural delivery")
+    if not entry[0].isupper():
+        raise ValueError("entry must open like a spoken sentence")
     entry.encode("utf-8")  # must be valid UTF-8 text
 
 
