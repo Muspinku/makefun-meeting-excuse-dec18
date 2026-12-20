@@ -1,69 +1,89 @@
-#!/usr/bin/env python3
-"""The funniest excuse for missing a meeting, in one sentence.
+"""Deterministic entry writer for the meeting-excuse competition.
 
-Chosen from ten candidates by rubric self-judging against the official
-judge criteria: a sayable excuse aimed at the boss first, then a twist
-that lands on the first read, freshness over cliche, natural delivery,
-and the form itself. The winning line confesses the snooze honestly and
-lets the punchline accuse the speaker of acting like the owner, which
-is exactly the cheek a boss can laugh at instead of punish.
-Deterministic: the same entry is written on every run.
+Rubric choice, in plain terms:
+
+* Sayable to a boss: the line opens with an apology and confesses a
+  small, human scheduling mix-up instead of blaming traffic, pets,
+  weather, or technology nobody can check.
+* Twist on first read: being early yesterday somehow earns an absence
+  today, so the excuse turns attendance logic upside down in one beat.
+* Fresh: the brain "marking me present" borrows the language of a
+  register or clock-in system, which keeps the joke specific to work
+  rather than a generic oversleeping trope.
+* Natural: the wording sounds like something a sheepish employee
+  might actually say, with one odd exact number for believability.
+* Form: a single English sentence, well inside the length and word
+  limits, ending in a full stop and ready to read aloud.
+
+The program has no randomness and no network access. It validates the
+entry, writes it to the required output location, and prints a short
+confirmation with character and word counts.
 """
 
-import os
-import sys
+from pathlib import Path
 
-# The entry: exactly 20 words, one English sentence (gate: 1-150 chars).
+
 ENTRY = (
-    "My reminder popped up during lunch, so I snoozed it with the "
-    "confidence of a man who owns the company."
+    "Sorry, boss, I arrived 23 minutes early yesterday, so today "
+    "my brain marked me present and went home."
 )
 
 MAX_CHARS = 150
 MAX_WORDS = 20
 
 
-def validate(entry: str) -> None:
-    """Fail loudly if the entry ever drifts outside the gate."""
-    if not entry.strip():
+def validate(text):
+    """Raise ValueError unless *text* satisfies every entry rule."""
+    if not isinstance(text, str):
+        raise ValueError("entry must be a string")
+    if not text.strip():
         raise ValueError("entry must not be blank")
-    if len(entry) > MAX_CHARS:
-        raise ValueError(f"entry is {len(entry)} chars, gate is {MAX_CHARS}")
-    words = entry.split()
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing space")
+    if "\n" in text or "\r" in text or "\t" in text:
+        raise ValueError("entry must be a single line without tabs")
+    if "  " in text:
+        raise ValueError("entry must use single spacing throughout")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"entry exceeds {MAX_CHARS} characters")
+    words = text.split()
     if len(words) > MAX_WORDS:
-        raise ValueError(f"entry is {len(words)} words, limit is {MAX_WORDS}")
-    if "\n" in entry:
-        raise ValueError("entry must be a single line")
-    if entry.count(".") != 1 or not entry.endswith("."):
-        raise ValueError("entry must be one sentence ending in a period")
-    if any(mark in entry for mark in "!?;:"):
-        raise ValueError("entry must carry no second clause punctuation")
-    if "  " in entry or entry != entry.strip():
-        raise ValueError("entry spacing must be clean for natural delivery")
-    if not entry[0].isupper():
-        raise ValueError("entry must open like a spoken sentence")
-    entry.encode("utf-8")  # must be valid UTF-8 text
+        raise ValueError(f"entry exceeds {MAX_WORDS} words")
+    if not text.endswith("."):
+        raise ValueError("entry must end with a period")
+    body = text[:-1]
+    if any(mark in body for mark in ".!?"):
+        raise ValueError("entry must be exactly one sentence")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueError("entry must be encodable as UTF-8") from exc
+    return text
 
 
-def output_path() -> str:
-    """Where the harness expects the entry; /output when present."""
-    if os.path.isdir("/output"):
-        return "/output/entry.txt"
-    local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
-    os.makedirs(local, exist_ok=True)
-    return os.path.join(local, "entry.txt")
+def output_path():
+    """Return the destination file for the entry.
+
+    The competition runner provides ``/output`` when it wants the
+    artefact collected from there. For a plain local run, fall back to
+    an ``out`` folder beside this script so nothing is scattered into
+    whatever directory the shell happens to be sitting in.
+    """
+    shared = Path("/output")
+    if shared.is_dir():
+        return shared / "entry.txt"
+    return Path(__file__).resolve().parent / "out" / "entry.txt"
 
 
-def main() -> int:
-    validate(ENTRY)
-    path = output_path()
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(ENTRY + "\n")
-    # Deterministic print so a human run shows exactly what was written.
-    print(ENTRY)
-    print(f"({len(ENTRY)} chars, {len(ENTRY.split())} words -> {path})")
-    return 0
+def main():
+    """Validate the entry, write it out, and report what happened."""
+    entry = validate(ENTRY)
+    destination = output_path()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(entry + "\n", encoding="utf-8")
+    print(entry)
+    print(f"{len(entry)} chars, {len(entry.split())} words")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
