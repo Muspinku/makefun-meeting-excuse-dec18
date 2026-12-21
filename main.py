@@ -1,31 +1,34 @@
 """Deterministic entry writer for the meeting-excuse competition.
 
-Rubric choice, in plain terms:
+Why this line, in plain terms:
 
-* Sayable to a boss: the line opens with an apology and confesses a
-  small, human scheduling mix-up instead of blaming traffic, pets,
-  weather, or technology nobody can check.
-* Twist on first read: being early yesterday somehow earns an absence
-  today, so the excuse turns attendance logic upside down in one beat.
-* Fresh: the brain "marking me present" borrows the language of a
-  register or clock-in system, which keeps the joke specific to work
-  rather than a generic oversleeping trope.
-* Natural: the wording sounds like something a sheepish employee
-  might actually say, with one odd exact number for believability.
-* Form: a single English sentence, well inside the length and word
-  limits, ending in a full stop and ready to read aloud.
+* Sayable to a boss: it opens with an apology and confesses a small,
+  checkable habit -- writing the time on a hand -- instead of blaming
+  traffic, pets, weather, or technology nobody can verify.
+* A physical chain: hand, surgeon-grade wash, scrubbed clean. Each
+  beat is an action a listener can picture, so the joke builds in
+  the body rather than in an abstract personification.
+* Twist with a price: the exact 9:30 does not just vanish, it comes
+  clean off a whole career. The last word raises the stakes from a
+  missed meeting to a sheepish employee scrubbing away his future.
+* Fresh collision: handwriting, surgical hygiene, and office
+  attendance are three different worlds colliding in one sentence,
+  which keeps it clear of stock oversleeping and alarm tropes.
+* Form: a single English sentence of 97 characters and 19 words,
+  inside the 150-character and 20-word limits, ending in a full
+  stop and ready to read aloud exactly as written.
 
-The program has no randomness and no network access. It validates the
-entry, writes it to the required output location, and prints a short
-confirmation with character and word counts.
+The program has no randomness and no network access. It validates
+the entry against every rule, writes it to the required output
+location, and prints a short confirmation with the counts.
 """
 
 from pathlib import Path
 
 
 ENTRY = (
-    "Sorry, boss, I arrived 23 minutes early yesterday, so today "
-    "my brain marked me present and went home."
+    "Sorry, boss, I wrote it on my hand, washed like a surgeon, "
+    "and scrubbed 9:30 clean off my career."
 )
 
 MAX_CHARS = 150
@@ -65,9 +68,9 @@ def output_path():
     """Return the destination file for the entry.
 
     The competition runner provides ``/output`` when it wants the
-    artefact collected from there. For a plain local run, fall back to
-    an ``out`` folder beside this script so nothing is scattered into
-    whatever directory the shell happens to be sitting in.
+    artefact collected from there. For a plain local run, fall back
+    to an ``out`` folder beside this script so nothing is scattered
+    into whatever directory the shell happens to be sitting in.
     """
     shared = Path("/output")
     if shared.is_dir():
