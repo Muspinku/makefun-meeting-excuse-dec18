@@ -84,6 +84,9 @@ def main():
     destination = output_path()
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(entry + "\n", encoding="utf-8")
+    # The runner collects /output as a different user, so leave the
+    # artefact readable by everyone rather than owner-only.
+    destination.chmod(0o644)
     print(entry)
     print(f"{len(entry)} chars, {len(entry.split())} words")
 
